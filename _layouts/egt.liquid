@@ -4,12 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EGT — Execution-Grounded Traversability</title>
-  <meta name="description" content="Predicting how a robot will actually execute a path. Execution-Grounded Traversability learns closed-loop trajectory distributions for risk-aware rough-terrain navigation.">
+  <meta name="description" content="Learning from successful and failed executions, grounded by a vehicle pose–contact prior. EGT predicts closed-loop motions to assess rough-terrain traversability.">
   <meta property="og:title" content="EGT: Execution-Grounded Traversability">
-  <meta property="og:description" content="Learned closed-loop trajectory distributions for rough-terrain navigation. University of Tartu, 2026.">
+  <meta property="og:description" content="EGT learns from successful and failed runs and uses a physics prior to predict how a robot will move over rough terrain.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ '/egt/' | absolute_url }}">
-  <meta property="og:image" content="{{ '/assets/egt/outdoor-trials.jpg' | absolute_url }}">
+  <meta property="og:image" content="{{ '/assets/egt/egt-teaser.jpg' | absolute_url }}">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="Thirty predicted motions over a 3D scan of an outdoor route. Green paths meet the tracking and progress criteria. Red paths fail one or both.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ '/assets/egt/egt-teaser.jpg' | absolute_url }}">
+  <meta name="twitter:image:alt" content="Thirty predicted motions over a 3D scan of an outdoor route. Green paths meet the tracking and progress criteria. Red paths fail one or both.">
   <link rel="canonical" href="{{ '/egt/' | absolute_url }}">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{{ '/assets/css/egt.css' | relative_url }}">
@@ -23,7 +29,7 @@
   </footer>
   <dialog id="figure-dialog" aria-label="Expanded paper figure">
     <button class="dialog-close" type="button" aria-label="Close expanded figure">&times;</button>
-    <img id="expanded-figure" src="{{ '/assets/egt/outdoor-trials.jpg' | relative_url }}" alt="">
+    <img id="expanded-figure" alt="">
     <p id="expanded-caption"></p>
   </dialog>
 </body>

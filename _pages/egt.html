@@ -17,16 +17,12 @@ nav: false
     <a class="resource-link" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>Video</a>
     <span class="resource-link resource-unavailable" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 20"/></svg>Code <span>(coming soon)</span></span>
   </div>
-  <p class="hero-takeaway">EGT predicts how a robot will actually move over rough terrain,<br> then uses those predictions to choose paths it is likely to complete.</p>
-  <figure class="hero-figure">
-    <button class="figure-expand" type="button" data-figure="{{ '/assets/egt/outdoor-trials.jpg' | relative_url }}" data-caption="Zero-shot outdoor trials: cyan references and yellow predicted closed-loop trajectories." aria-label="Expand outdoor trials figure"><img src="{{ '/assets/egt/outdoor-trials.jpg' | relative_url }}" alt="Three outdoor trials: a gentle slope, a lamp post, and a low tree branch, with reference paths and predicted executions." width="2400" height="498" fetchpriority="high"></button>
-    <figcaption>Trained in simulation. Evaluated outdoors without fine-tuning. <span class="legend-dot cyan"></span> Reference paths <span class="legend-dot yellow"></span> Predicted executions</figcaption>
-  </figure>
+  {% include egt_teaser.liquid %}
 </section>
 
 <section class="summary-band">
   <div class="wrap summary-content">
-    <p>A route can look safe on a terrain map and still cause a robot to slip, get stuck, or tip over. EGT predicts several possible motions for each candidate path and estimates <strong>how likely the robot is to follow it successfully</strong>. It accounts for both the terrain and the robot’s feedback controller.</p>
+    <p>EGT learns from <strong>both success and failure</strong> in simulation. Before the robot moves, EGT fits a surface to the terrain scan. It uses that surface to estimate the robot’s future pose and wheel contacts along each candidate path. These estimates form the <strong>physics prior</strong>. A latent flow-matching model then predicts 30 ways the robot might follow it. The fraction that stay on track and make enough progress gives the estimated chance of success.</p>
     <dl class="headline-results">
       <div><dt>97.4<span>%</span></dt><dd>traversability classification accuracy<br>across 650 unseen-terrain trials</dd></div>
       <div><dt>2.2<span>%</span></dt><dd>successful paths<br>incorrectly rejected as unsafe</dd></div>
@@ -57,12 +53,12 @@ nav: false
   <p class="section-lead">For each possible route, EGT predicts how the robot will move while its controller follows that route. It generates several complete motions, scores their success, and uses that score to help select the next path.</p>
   <figure class="method-figure"><button class="figure-expand" type="button" data-figure="{{ '/assets/egt/method.png' | relative_url }}" data-caption="Conditional latent flow matching: terrain, path, pose–contact prior, and goal context become complete closed-loop executions." aria-label="Expand method architecture"><img src="{{ '/assets/egt/method.png' | relative_url }}" alt="EGT model architecture: terrain FPN and path encoder, kinematic pose–contact encoder, reference and goal embeddings, flow transformer, and frozen VAE decoder." width="1800" height="979" loading="lazy"></button><figcaption>The model conditions on multi-resolution terrain features, the candidate reference, a 3D pose–contact prior, and the reference endpoint.</figcaption></figure>
   <ol class="method-steps">
-    <li><h3>Look at the route</h3><p>Read the terrain around the candidate path, the robot’s expected posture and wheel contacts, and the path endpoint.</p></li>
+    <li><h3>Look at the route</h3><p>Fit the terrain surface from the scan. At points along the candidate path, estimate the robot’s pitch, roll, height, and where each wheel would touch the ground.</p></li>
     <li><h3>Predict possible motions</h3><p>A learned flow-matching model generates <var>n</var> possible executions of the robot following this path.</p></li>
     <li><h3>Count successful predictions</h3><p>Check which motions stay close to the route and reach far enough along it. Keep a candidate when its estimated success probability meets the chosen threshold.</p></li>
     <li><h3>Choose a path and repeat</h3><p>Among the accepted paths, favor progress toward the goal while accounting for the risk of poor tracking or stalled progress. Execute the selected path, then replan.</p></li>
   </ol>
-  <details class="technical-details"><summary>Architecture and training overview</summary><div class="details-content"><p><strong>Understand the terrain and route.</strong> A terrain encoder extracts features around the candidate path. The robot’s expected posture, wheel contacts, and path endpoint provide additional context.</p><p><strong>Learn possible executions.</strong> A trajectory autoencoder compresses complete paths into a compact representation. A conditional flow-matching model learns to generate execution representations from noise, and the decoder turns them back into full trajectories.</p><p><strong>Train from recorded motion.</strong> Reference paths are paired with the motions actually recorded while the simulated robot follows them. This teaches the model how the vehicle and its controller respond together to the terrain.</p></div></details>
+  <details class="technical-details"><summary>Architecture and training overview</summary><div class="details-content"><p><strong>Understand the terrain and route.</strong> A terrain encoder extracts features around the candidate path. The robot’s expected posture, wheel contacts, and path endpoint provide additional context.</p><p><strong>Learn possible executions.</strong> A trajectory autoencoder compresses complete paths into a compact representation. A conditional flow-matching model learns to generate execution representations from noise, and the decoder turns them back into full trajectories.</p><p><strong>Train from recorded motion, including failures.</strong> Reference paths are paired with successful and failed motions recorded while the simulated robot attempts to follow them. The geometry-based pose–contact prior supplies physical context, while the execution data teaches how the vehicle and its controller respond together to terrain.</p></div></details>
 </section>
 
 <section class="section shaded" id="results"><div class="wrap">
@@ -94,6 +90,15 @@ nav: false
 <section class="section wrap" id="experiments">
   <div class="section-heading"><span class="section-number">05</span><h2>Experiments</h2></div>
   <p class="section-lead">Compare EGT with baseline planners on matching simulation and outdoor scenes.</p>
+  <figure class="navigation-reel">
+    <video controls muted playsinline preload="none" width="1280" height="720"
+      poster="{{ '/assets/egt/navigation-comparison.jpg' | relative_url }}"
+      src="{{ '/assets/egt/navigation-comparison.mp4' | relative_url }}"
+      aria-label="Side-by-side runs of GP-navigation and EGT at a branch, a simulated crater, and a pole.">
+      <a href="{{ '/assets/egt/navigation-comparison.mp4' | relative_url }}">Watch the navigation comparison</a>
+    </video>
+    <figcaption>GP-navigation and EGT on the same terrain. Clips are shown at varying speeds to compare outcomes.</figcaption>
+  </figure>
   <h3 class="subsection-title">Simulation: EGT, GP-navigation, and TAL</h3>
   <p>Five Gazebo comparisons show successful routes, collisions, stalled progress, and differences in path choice.</p>
   {% include egt_comparisons.liquid cases=site.data.egt.simulation_comparisons group="simulation" label="Simulation scene" %}

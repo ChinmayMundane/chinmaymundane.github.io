@@ -53,7 +53,8 @@
         : 'Failure rate across all 50 trials per method and terrain. Lower is better.';
     });
   });
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reducedMotion = motionPreference.matches;
   var comparisonPanels = document.querySelectorAll('[data-comparison-panel]');
   var clipObserver = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
@@ -76,6 +77,50 @@
         var promise = video.play();
         if (promise) promise.catch(function () {});
       } else { video.pause(); }
+    });
+  }
+  var teaser = document.querySelector('.teaser-player');
+  if (teaser) {
+    var film = teaser.querySelector('video');
+    var toggle = teaser.querySelector('.teaser-toggle');
+    var chapters = teaser.querySelector('.teaser-chapters');
+    var scenes = chapters.querySelectorAll('[data-start]');
+    film.controls = false;
+    toggle.hidden = false;
+    chapters.hidden = false;
+    function showScene() {
+      scenes.forEach(function (scene, i) {
+        var next = scenes[i + 1];
+        var current = film.currentTime >= Number(scene.dataset.start) &&
+          (!next || film.currentTime < Number(next.dataset.start));
+        scene.setAttribute('aria-current', String(current));
+      });
+    }
+    scenes.forEach(function (scene) {
+      scene.addEventListener('click', function () {
+        film.currentTime = Number(scene.dataset.start);
+        teaser.dataset.userPaused = 'false';
+        updatePlayback(teaser);
+      });
+    });
+    film.addEventListener('timeupdate', showScene);
+    showScene();
+    teaser.dataset.userPaused = String(reducedMotion);
+    clipObserver.observe(teaser);
+    function syncToggle() {
+      toggle.textContent = film.paused ? 'Play' : 'Pause';
+    }
+    film.addEventListener('play', syncToggle);
+    film.addEventListener('pause', syncToggle);
+    toggle.addEventListener('click', function () {
+      teaser.dataset.userPaused = String(!film.paused);
+      updatePlayback(teaser);
+    });
+    motionPreference.addEventListener('change', function (event) {
+      if (event.matches) {
+        teaser.dataset.userPaused = 'true';
+        updatePlayback(teaser);
+      }
     });
   }
   comparisonPanels.forEach(function (panel) {
@@ -113,6 +158,7 @@
     });
   });
   document.addEventListener('visibilitychange', function () {
+    if (teaser) updatePlayback(teaser);
     comparisonPanels.forEach(function (panel) { updatePlayback(panel); });
   });
   var dialog = document.getElementById('figure-dialog');
